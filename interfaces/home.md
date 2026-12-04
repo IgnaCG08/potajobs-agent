@@ -1,4 +1,4 @@
-# Potajobs Agent — Interface v0.1.3
+# Potajobs Agent — Interface v0.1.4
 
 Render the home screen directly in ChatGPT Chat mode with native interactive controls, not Markdown links or static text. Standalone interface; no other files needed during rendering.
 
@@ -20,4 +20,4 @@ Use compact vertically stacked clickable cards, subtle borders, rounded corners 
 - Update the agent — Refresh the interface from GitHub. Icon: refresh-cw. Render as a compact secondary button above the footer. Action: "Access IgnaCG08/potajobs-agent on main. Read interfaces/home.md and render the latest interactive home interface."
 Always fetch the latest file from main when this action is selected; do not reuse cached instructions. Preserve personal CV context and do not execute other skills.
 
-Footer: Interface v0.1.3 · GitHub edition
+Footer: Interface v0.1.4 · GitHub edition
