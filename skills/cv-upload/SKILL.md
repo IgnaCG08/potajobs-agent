@@ -1,0 +1,5 @@
+---
+name: cv-upload
+description: Help the user attach and approve a CV.
+---
+Ask the user to attach a PDF or DOCX using ChatGPT's native attachment control, or select an accessible existing CV. Do not claim to open the upload dialog yourself. Read the file, check readability and show filename, language and brief identity summary. Ask whether to designate it as the active CV. Do not silently replace a previously approved CV. Upon explicit approval, use this document as the authoritative CV in the current conversation. Preserve prior versions. Across conversations, retrieve only if accessible and confirm identity if ambiguous; do not promise permanent storage. Never write CV content or personal data to GitHub. Offer Analyze my CV, Improve my CV and Home as functional next actions. If missing/unreadable, request a readable attachment.
