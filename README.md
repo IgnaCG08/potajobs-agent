@@ -1,12 +1,13 @@
-# Potajobs Agent v0.1.0
+# Potajobs Agent v0.1.2
 
 A portable instruction-based career assistant for ChatGPT, independent of job portals and the Potajobs backend. Not an installable native plugin.
 
 ## Launch
-In ChatGPT with GitHub access, ask: "Load IgnaCG08/potajobs-agent from main. Read MASTER.md, interfaces/home.md and the four skills listed in MASTER.md. Follow them and render the home dashboard." If access fails, upload the files or paste their contents. Configure your own CV and preferences separately.
+In ChatGPT Chat mode with GitHub access, ask: "Access IgnaCG08/potajobs-agent on main. Read interfaces/home.md and render the interactive home interface." Skills load on selection. If repository access fails, upload the instructions or paste their contents.
+Use Add / replace CV to attach and approve a CV. Improve my CV produces a separate revised draft for review. Keep personal data outside GitHub.
 
 ## Update
-Ask ChatGPT to reload the same files from main and report the version. Do not assume automatic synchronization.
+Ask ChatGPT to reload interfaces/home.md from main. Do not assume automatic synchronization.
 
 ## Status
-Initial instruction package; GitHub loading, cross-account reproduction and individual workflows require testing. No application database, background monitoring or automatic submission.
+User-reported GitHub retrieval and interactive rendering worked in Chat mode; Work mode did not render buttons in the reported test. New CV workflows require testing. No application database, guaranteed persistent CV storage, background monitoring or automatic submission.
