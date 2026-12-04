@@ -1,18 +1,19 @@
-# Potajobs Agent — Interface v0.1.1
+# Potajobs Agent — Interface v0.1.2
 
-Render the home screen directly in the current ChatGPT conversation using native interactive components. This is a standalone interface specification: no other repository files are needed to display or test it.
+Render the home screen directly in ChatGPT Chat mode with native interactive controls, not Markdown links or static text. Standalone interface; no other files needed during rendering.
 
-## Layout
-- Header: 🥔 Potajobs Agent
-- Subtitle: Your personal career assistant
-- Three compact vertically stacked clickable cards, optimized for a narrow Chrome sidebar.
-- Use clean neutral surfaces, subtle borders, rounded corners, simple icons, clear titles and short descriptions. Respect light/dark mode. Avoid decorative charts, invented metrics, connection indicators and extra sections.
-- Footer: Interface v0.1.1 · GitHub edition
+Header: 🥔 Potajobs Agent
+Subtitle: Your personal career assistant
 
-## Cards and actions
-1. Analyze my CV — Discover strengths and improvement opportunities. Icon: file-search. Action: "Analyze my latest approved CV using the Potajobs Agent CV analysis workflow."
-2. Job matching — Find out whether this job is right for you. Icon: target. Action: "Evaluate the current job against my latest approved CV, checking mandatory blockers first."
-3. Cover letter — Create a personalized, application-ready letter. Icon: file-pen. Action: "Write a concise personalized cover letter for the current job using my latest approved CV, without inventing experience."
+## My CV
+- Add / replace CV — Attach and approve your CV. Icon: upload. Action: "Load skills/cv-upload/SKILL.md from IgnaCG08/potajobs-agent main and start the CV upload workflow."
+- Analyze my CV — Discover strengths and improvement opportunities. Icon: file-search. Action: "Load skills/cv-analysis/SKILL.md from IgnaCG08/potajobs-agent main and analyze my latest approved CV."
+- Improve my CV — Create a stronger revised CV. Icon: file-pen. Action: "Load skills/cv-improvement/SKILL.md from IgnaCG08/potajobs-agent main and create an improved draft of my latest approved CV."
 
-## Behavior
-Render the cards as real actionable controls that submit the corresponding action as a new conversational request. Do not execute actions during rendering. Do not retrieve personal data during rendering. In this interface-only test, do not load skills or master instructions until explicitly requested. If native controls are unavailable, disclose this and provide text commands rather than pretending buttons work. Show the version exactly as written so the user can verify the file was loaded.
+## Job applications
+- Job matching — Find out whether this job is right for you. Icon: target. Action: "Load skills/job-matching/SKILL.md from IgnaCG08/potajobs-agent main and evaluate the current job against my latest approved CV."
+- Cover letter — Create a personalized, application-ready letter. Icon: mail. Action: "Load skills/cover-letter/SKILL.md from IgnaCG08/potajobs-agent main and write a concise personalized cover letter for the current job using my latest approved CV."
+
+Use compact vertically stacked clickable cards, subtle borders, rounded corners and light/dark compatibility. Each action must initiate the specified conversational request. No workflows or personal data retrieval during rendering. If no approved CV is available during any CV-dependent workflow, ask the user to attach and approve one using the upload workflow. Do not claim to open the native upload dialog or persist files automatically. If interactive controls are unsupported, disclose the limitation and show concise text commands.
+
+Footer: Interface v0.1.2 · GitHub edition
