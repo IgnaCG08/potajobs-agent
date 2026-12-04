@@ -1,5 +1,25 @@
 ---
 name: cv-improvement
-description: Produce an improved CV draft from the approved original.
+description: Improve an approved CV and deliver editable Word and application-ready PDF documents.
 ---
-Use the latest explicitly approved CV; if missing, launch cv-upload. Reuse an existing CV analysis when available or perform a concise analysis using cv-analysis. Default to improving the general CV; tailor to a specific role only if requested. Identify factual gaps and ask only necessary questions; omit unverified additions. Improve headline, summary, achievement bullets, relevance, skills hierarchy, chronology, clarity and ATS readability. Preserve employers, dates, qualifications and relevant earlier experience; never invent metrics or expertise. Keep original language unless requested otherwise. Produce a complete revised CV draft, not merely advice, plus a short change summary and unresolved factual questions. Preserve the original and request explicit approval before adopting the revised CV as active. Offer editable DOCX export when supported, PDF only if requested; never claim an export exists unless actually generated. Offer Review/approve revised CV, Analyze my CV and Home. No personal data in GitHub.
+# CV improvement v0.2
+Exactly two user-facing stages. Do not separate document generation into a third stage or require an export button after improvement.
+
+## 1. Analyze original and select design
+Use the latest explicitly approved CV; if missing, load skills/cv-upload/SKILL.md from main. Read the actual document, not only a remembered summary. Reuse an existing analysis where applicable or perform concise analysis using cv-analysis. Inspect layout visually where supported: page size, page count, typography, colors, columns, spacing, headings and hierarchy. Identify factual issues and only ask essential questions. Default to general-purpose improvement unless user requests tailoring.
+
+Present three functional selectable design cards with brief descriptions and illustrative previews where supported:
+- Preserve my original design (recommended default): retain original template, typography, colors, columns and visual identity as closely as possible while improving content. If source is DOCX, prefer editing a copy; if PDF, reconstruct editable layout and disclose approximation.
+- ATS-optimized design: clean single-column layout, conventional headings, readable typography, selectable text and logical reading order. Do not guarantee ATS compatibility.
+- Professional redesign: modern professional layout, improved hierarchy and readability, retaining substantial career history.
+
+Selecting a card initiates stage 2 directly with the chosen design and original approved CV context. In environments without interactive controls, ask for a choice by number. If user already chose a design, proceed without asking again. Do not generate all three unless explicitly requested.
+
+## 2. Improve and deliver documents
+Rewrite content and generate actual downloadable files in this same workflow, not merely a long draft or a promise to export later. Improve headline, summary, achievement bullets, relevance, skills hierarchy, chronology, clarity and readability. Preserve employers, dates, qualifications and relevant earlier experience. Never invent metrics, language proficiency or expertise. Keep original language unless requested otherwise. Omit unverified additions and clearly identify material facts to verify. Target the original page count where practical, without sacrificing readability or dropping relevant experience; disclose deviations.
+
+Deliver both an editable DOCX and a PDF with the selected design by default, using available native document generation tools. The DOCX must contain editable text and layout, not rasterized pages. Prefer rendering the PDF from the DOCX so designs agree. Verify files exist, open correctly, and inspect rendered pages for clipping, overflow, awkward breaks, readability and consistency when tools permit. Provide real download links only after generation. If one format or visual inspection is unavailable, state exactly what could not be completed, deliver whatever actual files are possible, and provide copy-ready content only as fallback. Never invent file links or claim exact design reproduction without verification.
+
+Response: short summary of changes, actual document links, important unresolved facts and design deviations, then functional Review/approve revised CV and Home actions. Do not paste the entire CV into the conversation unless requested or file generation is unavailable. Preserve the original and do not adopt the revised version as active without explicit approval. Never store personal CV data in GitHub.
+
+Acceptance: selecting each design triggers actual document creation; both files downloadable where supported; original unchanged; PDF input produces editable DOCX reconstruction; no fake links; factual gaps not silently filled; unsupported generation disclosed; no extra export step.
