@@ -17,14 +17,14 @@ export type CvLayoutInfo = { pages: number; overflowMm: number; contributors: { 
 const CONT_PAD_X = 18;
 const PAGE = 297; const HEAD = "Arial, Helvetica, sans-serif"; const BODY = "Arial, Helvetica, sans-serif";
 
-export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, dual = false }: { dual?: boolean; cv: CvData & CvExtras; density: Density; photoUrl?: string | null; onPages?: (n: number) => void; onLayout?: (i: CvLayoutInfo) => void; page?: number }) {
-  const s = resolveStyle(cv.style); const base = D[density]; const SIDE = s.sideWidth; const slots = resolveSidebar(cv.sidebar); const T = resolveTitles(cv.sectionTitles); const infoIcon = cv.additional?.icon || WORK_DETAILS_ICON;
+export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, dual = false, variant = "editor" }: { variant?: "editor" | "ats" | "executive"; dual?: boolean; cv: CvData & CvExtras; density: Density; photoUrl?: string | null; onPages?: (n: number) => void; onLayout?: (i: CvLayoutInfo) => void; page?: number }) {
+  const s = resolveStyle(cv.style); const base = D[density]; const single = variant === "ats"; const executive = variant === "executive"; const SIDE = single ? 0 : s.sideWidth; const slots = resolveSidebar(cv.sidebar); const T = resolveTitles(cv.sectionTitles); const infoIcon = cv.additional?.icon || WORK_DETAILS_ICON;
   const InfoIcon = (p: { size?: number }) => <LucideByName name={infoIcon} {...p} />;
   /** Per-element style override from the Style panel; empty token = template default. */
   const tk = (id: string, b: CSSProperties = {}): CSSProperties => { const t = s.tokens[id]; if (!t) return b; return { ...b, ...(t.size ? { fontSize: `${t.size}pt` } : {}), ...(t.weight ? { fontWeight: t.weight === "bold" ? 700 : 400 } : {}), ...(t.color ? { color: t.color } : {}), ...(t.space !== undefined ? { marginBottom: `${t.space}mm` } : {}) }; };
   const icoPx = (id: string, def: number) => (s.tokens[id]?.size ? Math.round(s.tokens[id]!.size! * 1.33) : def); const icoColor = (id: string) => s.tokens[id]?.color ?? s.accent;
   // Fit pass: gentle spacing steps only (never font size), restarted whenever content or density changes.
-  const sig = JSON.stringify([cv, density, photoUrl, dual]); const [fit, setFit] = useState({ sig, step: 0 });
+  const sig = JSON.stringify([cv, density, photoUrl, dual, variant]); const [fit, setFit] = useState({ sig, step: 0 });
   const step = fit.sig === sig ? fit.step : 0;
   const d = { ...base, gap: Math.max(base.minGap, base.gap * FIT_STEPS[step]!) };
   const asides = useRef<(HTMLElement | null)[]>([]); const [info, setInfo] = useState<CvLayoutInfo | null>(null);
@@ -49,7 +49,7 @@ export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, 
   const ach = cv.achievements?.show ? cv.achievements.items.filter((a) => a.include && a.text.trim()) : [];
   const consent = cv.consent?.show && cv.consent.text.trim() ? cv.consent.text.trim() : "";
   const infoRowsData = cv.additional?.show ? cv.additional.items.filter((r) => r.include && (r.label.trim() || r.value.trim())) : [];
-  const footer = !dual && ([cv.education, cv.certifications, cv.languages].some((r) => r.some((x) => x.include)) || infoRowsData.length > 0);
+  const footer = !dual && !single && ([cv.education, cv.certifications, cv.languages].some((r) => r.some((x) => x.include)) || infoRowsData.length > 0);
 
   // Each entry draws its own timeline segment so entries can sit on any page.
   const job = (p: Position, i: number, from = 0, to?: number) => {
@@ -109,13 +109,27 @@ export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, 
   }
   if (footer) flow.push({ key: "footer", render: () => { const cols = [col("education"), col("certifications"), col("languages"), infoRowsData.length ? <div><MainTitle icon={InfoIcon}>{T.additional}</MainTitle>{infoRows()}</div> : null].filter(Boolean);
     return <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.max(3, cols.length)}, 1fr)`, gap: cols.length > 3 ? "5mm" : "7mm", paddingTop: `${d.gap * 0.6}mm`, marginTop: `${s.sectionGap}mm` }}>{cols.map((c, i) => <div key={i}>{c}</div>)}</div>; } });
+  if (single) {
+    for (const [id, label, rows] of [
+      ["skills", T.skills, groups.map(g => ({id:g.name,text:g.name,detail:g.skills.map(k=>k.text).join(" · ")}))],
+      ["education", T.education, rowsOf("education")],
+      ["certifications", T.certifications, rowsOf("certifications")],
+      ["languages", T.languages, rowsOf("languages")],
+      ["additional", T.additional, infoRowsData.map(r=>({id:r.id,text:r.label,detail:r.value}))],
+    ] as const) {
+      if (!rows.length) continue;
+      flow.push({key:id+"-title",keepWithNext:true,render:()=> <h2 style={{fontSize:"11pt",fontWeight:700,color:s.accent,borderBottom:rule,margin:"3mm 0 2mm"}}>{label}</h2>});
+      rows.forEach((r,i)=>flow.push({key:id+":"+i,render:()=> <div style={{marginBottom:"2mm",fontSize:"9pt"}}><b>{r.text}</b>{r.detail && <span> — {r.detail}</span>}</div>}));
+    }
+  }
   const byKey = new Map(flow.map((f) => [f.key, f]));
 
-  const headerBlock = <div data-header style={{ display: "flow-root" }}><h1 data-style="name" style={tk("name", { fontFamily: HEAD, fontSize: "2.7em", lineHeight: 1.05, fontWeight: 700, margin: "4mm 0 0", color: s.ink })}>{cv.contact.name || "Your name"}</h1>
-    {cv.headline && <div data-style="headline" style={tk("headline", { color: s.accent, letterSpacing: "0.06em", textTransform: "uppercase", fontSize: "0.92em", fontWeight: 600, marginTop: "2mm" })}>{cv.headline}</div>}
+  const headerBlock = <div data-header style={{ display: "flow-root", ...(executive ? {background:s.accent,color:s.paper,padding:"4mm",marginBottom:"3mm"} : {}) }}><h1 data-style="name" style={tk("name", { fontFamily: HEAD, fontSize: "2.7em", lineHeight: 1.05, fontWeight: 700, margin: "4mm 0 0", color: executive ? s.paper : s.ink })}>{cv.contact.name || "Your name"}</h1>
+    {cv.headline && <div data-style="headline" style={tk("headline", { color: executive ? s.paper : s.accent, letterSpacing: "0.06em", textTransform: "uppercase", fontSize: "0.92em", fontWeight: 600, marginTop: "2mm" })}>{cv.headline}</div>}
+    {single && <div style={{fontSize:"9pt",marginTop:"2mm"}}>{contact.map(([,v])=>v).join(" · ")}</div>}
     <div style={{ width: "18mm", borderTop: `2px solid ${s.accent}`, margin: `${d.gap}mm 0` }} /></div>;
   const contTitle = <MainTitle icon={Briefcase}>{T.experienceCont}</MainTitle>;
-  const consentBlock = (firstPage: boolean) => { const first = firstPage || dual; return consent ? <div data-consent style={{ position: "absolute", left: first ? `${SIDE + d.padX + 1}mm` : `${CONT_PAD_X}mm`, right: first ? `${d.padX + 4}mm` : `${CONT_PAD_X}mm`, bottom: "6mm", fontSize: "0.72em", lineHeight: 1.35, color: muted, borderTop: `1px solid ${line}`, paddingTop: "1.5mm" }}>{consent}</div> : null; };
+  const consentBlock = (firstPage: boolean) => { const first = !single && (firstPage || dual); return consent ? <div data-consent style={{ position: "absolute", left: first ? `${SIDE + d.padX + 1}mm` : `${CONT_PAD_X}mm`, right: first ? `${d.padX + 4}mm` : `${CONT_PAD_X}mm`, bottom: "6mm", fontSize: "0.72em", lineHeight: 1.35, color: muted, borderTop: `1px solid ${line}`, paddingTop: "1.5mm" }}>{consent}</div> : null; };
 
   // Measure every block at both real widths, then pack. Re-runs on every render; state updates only when the layout changes.
   useLayoutEffect(() => {
@@ -141,6 +155,7 @@ export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, 
     const nextInfo: CvLayoutInfo = { pages: next.pages.length, overflowMm: Math.round(overflowPx(next) / px), sidebarOverflowMm: Math.round(sideOver),
       freeMm: next.used.map((u, i) => Math.round((caps[i]! - u) / px)),
       contributors: contributors(blocks.filter((b) => !b.key.endsWith("-title")).map((b) => ({ key: b.key, label: label(b.key), h: b.h1 }))).map((c) => ({ key: c.key, label: c.label, mm: Math.round(c.h / px) })) };
+    if (next.overflow) nextInfo.overflowMm = Math.max(1,nextInfo.overflowMm);
     if (JSON.stringify(nextInfo) !== JSON.stringify(info)) setInfo(nextInfo);
     const ns = nextFitStep(step, next.pages.length); if (ns !== step) setFit({ sig, step: ns });
   });
@@ -152,14 +167,14 @@ export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, 
   const pageStyle: CSSProperties = { position: "relative", width: "210mm", height: `${PAGE}mm`, background: s.paper, overflow: "hidden", breakAfter: "page" };
   const render = (items: Placed[]) => items.map((r, i) => <div key={`${r.key}:${r.from ?? 0}:${i}`} style={{ display: "flow-root" }}>{byKey.get(r.key)?.render(r)}</div>);
   const off = (i: number) => (page !== undefined && page !== i ? "cv-offpage" : undefined);
-  const mainPad = `${d.padY}mm ${d.padX + 2}mm ${d.padY}mm ${d.padX + 1}mm`; const contPad = `${d.padY}mm ${CONT_PAD_X}mm`;
+  const mainPad = single ? `${d.padY}mm ${CONT_PAD_X}mm` : `${d.padY}mm ${d.padX + 2}mm ${d.padY}mm ${d.padX + 1}mm`; const contPad = `${d.padY}mm ${CONT_PAD_X}mm`;
   const asideEl = (pi: number, ids: SideSection[]) => <aside ref={(el) => { asides.current[pi] = el; }} style={{ minHeight: 0, overflow: "hidden", background: s.sidebar, padding: `${d.padY}mm ${d.padX}mm`, borderRight: s.sidebar.toLowerCase() === s.paper.toLowerCase() ? `1px solid ${line}` : undefined }}>{sideContent(ids, pi === 0)}</aside>;
   const page1Side: SideSection[] = dual ? sidebarFor(slots, 0, pages.length) : ["contact", "skills"];
   const text: CSSProperties = { color: s.ink, fontFamily: BODY, fontSize: `${d.pt}pt`, lineHeight: d.lh };
 
   return <>
     <div id="cv-print" style={{ width: "210mm", ...text, printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}>
-      {pages.map((items, pi) => pi === 0
+      {pages.map((items, pi) => single ? <div key={pi} className={off(pi)} style={{...pageStyle,padding:mainPad}}>{pageNo(pi+1)}{pi===0?headerBlock:items[0]?.key.startsWith("job:")&&contTitle}{render(items)}{consentBlock(pi===0)}</div> : pi === 0
         ? <div key={0} className={off(0)} style={{ ...pageStyle, display: "grid", gridTemplateColumns: `${SIDE}mm 1fr` }}>
           {asideEl(0, page1Side)}
           <main style={{ position: "relative", padding: mainPad }}>{pageNo(1)}{headerBlock}{render(items)}</main>
@@ -179,7 +194,7 @@ export function EditorialWarm({ cv, density, photoUrl, onPages, onLayout, page, 
     <div aria-hidden data-fonts={fontTick} style={{ position: "absolute", left: "-10000px", top: 0, visibility: "hidden", pointerEvents: "none", ...text }}>
       <div ref={mPage} style={{ position: "relative", width: "210mm" }}>{consentBlock(true)}{consentBlock(false)}</div>
       <div ref={m1} style={{ width: `${210 - SIDE}mm`, padding: mainPad, boxSizing: "border-box" }}>{headerBlock}{flow.map((f) => <div key={f.key} data-block={f.key} style={{ display: "flow-root" }}>{f.render()}</div>)}</div>
-      <div ref={mN} style={{ width: dual ? `${210 - SIDE}mm` : "210mm", padding: dual ? mainPad : contPad, boxSizing: "border-box" }}><div data-cont>{contTitle}</div>{flow.map((f) => <div key={f.key} data-block={f.key} style={{ display: "flow-root" }}>{f.render()}</div>)}</div>
+      <div ref={mN} style={{ width: dual && !single ? `${210 - SIDE}mm` : "210mm", padding: dual || single ? mainPad : contPad, boxSizing: "border-box" }}><div data-cont>{contTitle}</div>{flow.map((f) => <div key={f.key} data-block={f.key} style={{ display: "flow-root" }}>{f.render()}</div>)}</div>
     </div>
   </>;
 }
