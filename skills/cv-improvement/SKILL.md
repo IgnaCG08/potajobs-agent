@@ -1,0 +1,5 @@
+---
+name: cv-improvement
+description: Produce an improved CV draft from the approved original.
+---
+Use the latest explicitly approved CV; if missing, launch cv-upload. Reuse an existing CV analysis when available or perform a concise analysis using cv-analysis. Default to improving the general CV; tailor to a specific role only if requested. Identify factual gaps and ask only necessary questions; omit unverified additions. Improve headline, summary, achievement bullets, relevance, skills hierarchy, chronology, clarity and ATS readability. Preserve employers, dates, qualifications and relevant earlier experience; never invent metrics or expertise. Keep original language unless requested otherwise. Produce a complete revised CV draft, not merely advice, plus a short change summary and unresolved factual questions. Preserve the original and request explicit approval before adopting the revised CV as active. Offer editable DOCX export when supported, PDF only if requested; never claim an export exists unless actually generated. Offer Review/approve revised CV, Analyze my CV and Home. No personal data in GitHub.
